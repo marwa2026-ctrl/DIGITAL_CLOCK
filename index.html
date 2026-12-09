@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Clock Dashboard</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap');
+
+:root {
+    --bg: #e5e3e1;
+    --dark: #444443;
+    --muted: #898986;
+    --pink: #e78ba1;
+    --light: #ffffff;
+    --shadow: #c9c6c3;
+
+    /* Frosted glass tokens */
+    --glass: rgba(255, 255, 255, 0.34);
+    --glass-strong: rgba(255, 255, 255, 0.52);
+    --glass-soft: rgba(255, 255, 255, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.62);
+    --glass-inset-dark: rgba(150, 146, 142, 0.22);
+    --glass-inset-light: rgba(255, 255, 255, 0.62);
+    --blur: 18px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #d3d0ce;
+    font-family: 'Quicksand', sans-serif;
+    color: var(--dark);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 35px 15px;
+}
+
+/* A4 PAPER */
+
+.paper {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 15mm;
+    background:
+        radial-gradient(circle at 10% 6%,  rgba(231, 139, 161, 0.42), transparent 42%),
+        radial-gradient(circle at 92% 16%, rgba(130, 172, 232, 0.40), transparent 40%),
+        radial-gradient(circle at 82% 54%, rgba(233, 194, 128, 0.38), transparent 42%),
+        radial-gradient(circle at 14% 62%, rgba(140, 205, 195, 0.36), transparent 44%),
+        radial-gradient(circle at 55% 96%, rgba(196, 165, 232, 0.34), transparent 44%),
+        #e5e3e1;
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.18),
+        0 35px 80px rgba(0,0,0,0.12),
+        inset 1px 1px 2px rgba(255,255,255,0.8);
+    border-radius: 23px;
+    overflow: hidden;
+}
+
+.container {
+    width: 100%;
+}
+
+/* Reusable frosted-glass surface */
+.analog-clock,
+.main-clock,
+.widget,
+.reminder-widget,
+.scheduled-reminders {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(155%);
+    backdrop-filter: blur(var(--blur)) saturate(155%);
+}
+
+/* TOP SECTION */
+
+.top-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 45px;
+}
+
+.analog-clock {
+    width: 245px;
+    height: 245px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow:
+        10px 10px 22px var(--shadow),
+        -10px -10px 22px var(--light);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clock-number {
+    position: absolute;
+    font-size: 19px;
+    font-weight: 600;
+    color: #777773;
+}
+
+.n12 { top: 17px; left: 50%; transform: translateX(-50%); }
+.n3 { right: 23px; top: 50%; transform: translateY(-50%); }
+.n6 { bottom: 17px; left: 50%; transform: translateX(-50%); }
+.n9 { left: 23px; top: 50%; transform: translateY(-50%); }
+
+.tick {
+    width: 3px;
+    height: 5px;
+    background: #aaa7a3;
+    position: absolute;
+    border-radius: 5px;
+    top: 27px;
+    left: calc(50% - 1px);
+    transform-origin: center 96px;
+}
+
+.tick:nth-child(2) { transform: rotate(30deg); }
+.tick:nth-child(3) { transform: rotate(60deg); }
+.tick:nth-child(4) { transform: rotate(90deg); }
+.tick:nth-child(5) { transform: rotate(120deg); }
+.tick:nth-child(6) { transform: rotate(150deg); }
+.tick:nth-child(7) { transform: rotate(180deg); }
+.tick:nth-child(8) { transform: rotate(210deg); }
+.tick:nth-child(9) { transform: rotate(240deg); }
+.tick:nth-child(10) { transform: rotate(270deg); }
+.tick:nth-child(11) { transform: rotate(300deg); }
+.tick:nth-child(12) { transform: rotate(330deg); }
+
+.hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom center;
+    border-radius: 10px;
+}
+
+.hour-hand {
+    width: 7px;
+    height: 58px;
+    background: #777773;
+}
+
+.minute-hand {
+    width: 4px;
+    height: 78px;
+    background: #a4a19d;
+}
+
+.second-hand {
+    width: 2px;
+    height: 88px;
+    background: var(--pink);
+}
+
+.clock-center {
+    width: 15px;
+    height: 15px;
+    background: var(--pink);
+    border: 3px solid #a9a5a1;
+    border-radius: 50%;
+    position: absolute;
+    z-index: 5;
+}
+
+.greeting {
+    flex: 1;
+    text-align: right;
+}
+
+.greeting h1 {
+    font-size: 34px;
+    font-weight: 500;
+    letter-spacing: -1px;
+}
+
+.greeting h1 span {
+    font-weight: 700;
+    color: #252525;
+}
+
+.greeting p {
+    margin-top: 25px;
+    color: #85827e;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ACCOUNT AND LOCATION CONTROLS */
+.greeting-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 15px;
+}
+.greeting-actions button,
+.weather-actions button {
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 9px 14px;
+    color: #777570;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+    box-shadow: 4px 4px 9px var(--shadow), -4px -4px 9px var(--light);
+    font: 600 11px 'Quicksand', sans-serif;
+    cursor: pointer;
+    transition: transform .2s ease, color .2s ease;
+}
+.greeting-actions button:hover,
+.weather-actions button:hover { transform: translateY(-2px); color: var(--pink); }
+.location-label { margin-top: 8px; color: #898682; font-size: 12px; }
+
+/* MAIN CLOCK */
+
+.main-clock {
+    width: 100%;
+    min-height: 190px;
+    padding: 30px;
+    border-radius: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    box-shadow:
+        10px 10px 22px var(--shadow),
+        -10px -10px 22px var(--light);
+}
+
+.digital-display {
+    flex: 1.4;
+    min-width: 0;
+    min-height: 115px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    border-radius: 25px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+        inset 2px 2px 6px var(--glass-inset-dark),
+        inset -2px -2px 6px var(--glass-inset-light);
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(35px, 5vw, 61px);
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #484846;
+}
+
+.digital-display .colon {
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.25; }
+}
+
+.time-details {
+    flex: 1;
+    text-align: center;
+}
+
+.time-details h2 {
+    font-size: 29px;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
+
+.time-details p {
+    font-size: 17px;
+    color: #898682;
+}
+
+/* YEAR PROGRESS */
+
+.year-section {
+    margin-top: 30px;
+}
+
+.year-heading {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+    color: #777570;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.year-heading span {
+    color: var(--pink);
+    margin-left: 4px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 65px;
+    padding: 10px;
+    border-radius: 22px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    box-shadow:
+        inset 3px 3px 8px var(--glass-inset-dark),
+        inset -3px -3px 8px var(--glass-inset-light);
+    display: flex;
+    align-items: center;
+}
+
+.progress-fill {
+    height: 20px;
+    width: 0%;
+    background: linear-gradient(90deg, #e78ba1, #ed9bad);
+    border-radius: 30px;
+    transition: width 1s ease;
+}
+
+/* BOTTOM WIDGETS */
+
+.bottom-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: 22px;
+    margin-top: 45px;
+}
+
+.widget {
+    min-height: 260px;
+    border-radius: 35px;
+    box-shadow:
+        9px 9px 18px var(--shadow),
+        -9px -9px 18px var(--light);
+    position: relative;
+    overflow: hidden;
+}
+
+.percentage-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 27px 12px 18px;
+}
+
+/* REMAINING TODAY — DAY / NIGHT BACKGROUND */
+.day-progress-widget {
+    isolation: isolate;
+    overflow: hidden;
+    transition: background 1s ease, color 1s ease;
+}
+
+.day-progress-widget::before,
+.day-progress-widget::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 1s ease, background 1s ease;
+}
+
+.day-progress-widget::before {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    top: -48px;
+    right: -32px;
+}
+
+.day-progress-widget::after {
+    inset: 0;
+    opacity: 0;
+}
+
+/* Soft sunrise / daylight (translucent so the blur shines through) */
+.day-progress-widget.day-mode {
+    background: linear-gradient(155deg,
+        rgba(255, 241, 201, 0.62) 0%,
+        rgba(245, 220, 174, 0.55) 48%,
+        rgba(233, 197, 167, 0.60) 100%);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 9px 9px 18px #c9c6c3, -9px -9px 18px #ffffff;
+}
+
+.day-progress-widget.day-mode::before {
+    background: radial-gradient(circle, #fff9cf 0%, #ffdb83 48%, rgba(255, 210, 120, 0) 72%);
+    box-shadow: 0 0 38px rgba(255, 210, 120, 0.45);
+}
+
+.day-progress-widget.day-mode .widget-title,
+.day-progress-widget.day-mode .percentage-value {
+    color: #6c5942;
+}
+
+.day-progress-widget.day-mode .percentage-circle {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(226, 157, 83, 0.40));
+}
+
+/* Deep blue night sky with subtle stars (translucent glass) */
+.day-progress-widget.night-mode {
+    background: linear-gradient(155deg,
+        rgba(38, 54, 83, 0.66) 0%,
+        rgba(23, 36, 61, 0.60) 52%,
+        rgba(16, 26, 48, 0.66) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 9px 9px 18px #b9b6b4, -9px -9px 18px #f2f0ed;
+}
+
+.day-progress-widget.night-mode::before {
+    width: 92px;
+    height: 92px;
+    top: 18px;
+    right: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe7 0 48%, #dce5f4 50% 68%, rgba(220, 229, 244, 0) 71%);
+    box-shadow: 0 0 28px rgba(206, 222, 255, 0.28);
+}
+
+.day-progress-widget.night-mode::after {
+    opacity: 0.65;
+    background-image:
+        radial-gradient(2px 2px at 18% 23%, #ffffff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 42% 13%, #ffffff 98%, transparent),
+        radial-gradient(2px 2px at 72% 34%, #ffffff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 83% 17%, #ffffff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 29% 48%, #dce8ff 98%, transparent),
+        radial-gradient(2px 2px at 60% 55%, #ffffff 98%, transparent);
+}
+
+.day-progress-widget.night-mode .widget-title,
+.day-progress-widget.night-mode .percentage-value {
+    color: #f2f5ff;
+}
+
+.day-progress-widget.night-mode .percentage-circle {
+    background: linear-gradient(180deg, rgba(147, 171, 218, 0.20), rgba(93, 119, 173, 0.42));
+}
+
+.widget-title {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+    z-index: 2;
+}
+
+.percentage-circle {
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    bottom: 0;
+    left: 0;
+    border-radius: 40px 40px 0 0;
+    background: rgba(255, 255, 255, 0.20);
+    transition: height 1s ease;
+}
+
+.electricity .percentage-circle {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.percentage-value {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    font-size: 21px;
+    font-weight: 700;
+    color: #777570;
+}
+
+/* CALENDAR */
+
+.calendar-widget {
+    padding: 25px 18px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.calendar-header span {
+    font-size: 15px;
+    font-weight: 700;
+    color: #777570;
+}
+
+.calendar-month {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+}
+
+.weekdays {
+    grid-column: span 7;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: rgba(238, 233, 220, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 7px 0;
+    color: #c59c5e;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.weekdays span {
+    text-align: center;
+}
+
+.days {
+    grid-column: span 7;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px 2px;
+    margin-top: 8px;
+}
+
+.day-cell {
+    min-height: 23px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #55534f;
+}
+
+.day-cell.today {
+    background: #e7aa56;
+    color: #fff;
+    border-radius: 8px;
+}
+
+.day-cell.empty {
+    visibility: hidden;
+}
+
+
+
+/* REMINDER CLOCK */
+.reminder-widget {
+    margin-top: 24px;
+    padding: 27px 30px;
+    border-radius: 35px;
+    box-shadow: 9px 9px 18px var(--shadow), -9px -9px 18px var(--light);
+}
+.reminder-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.reminder-heading h3 { font-size: 17px; letter-spacing: 1px; font-weight: 700; }
+.reminder-heading p { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.reminder-badge {
+    color: var(--pink);
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    box-shadow: inset 2px 2px 5px var(--glass-inset-dark), inset -2px -2px 5px var(--glass-inset-light);
+    border-radius: 20px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.reminder-display {
+    text-align: center;
+    font: 400 clamp(36px, 6vw, 56px) 'Outfit', sans-serif;
+    letter-spacing: 2px;
+    color: var(--dark);
+    padding: 18px 12px;
+    border-radius: 24px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: inset 2px 2px 6px var(--glass-inset-dark), inset -2px -2px 6px var(--glass-inset-light);
+    font-variant-numeric: tabular-nums;
+}
+.reminder-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+.reminder-field label, .reminder-message label {
+    display: block;
+    color: #777570;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 0 7px 4px;
+}
+.reminder-field input, .reminder-message input {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--glass-border);
+    outline: none;
+    border-radius: 14px;
+    padding: 12px 13px;
+    background: var(--glass-soft);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    box-shadow: inset 2px 2px 5px var(--glass-inset-dark), inset -2px -2px 5px var(--glass-inset-light);
+    color: var(--dark);
+    font: 600 14px 'Quicksand', sans-serif;
+}
+.reminder-field input:focus, .reminder-message input:focus {
+    background: var(--glass-strong);
+    box-shadow: inset 2px 2px 5px var(--glass-inset-dark), inset -2px -2px 5px var(--glass-inset-light), 0 0 0 2px #e78ba155;
+}
+.reminder-message { margin-top: 14px; }
+.reminder-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+.reminder-controls button {
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 11px 20px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+    color: #777570;
+    box-shadow: 5px 5px 10px var(--shadow), -5px -5px 10px var(--light);
+    font: 700 12px 'Quicksand', sans-serif;
+    cursor: pointer;
+    transition: transform .2s ease, color .2s ease, opacity .2s ease;
+}
+.reminder-controls button:hover:not(:disabled) { transform: translateY(-2px); color: var(--pink); }
+.reminder-controls button:disabled { opacity: .4; cursor: not-allowed; }
+.reminder-controls .reminder-start { color: white; background: linear-gradient(135deg, #e78ba1, #d87591); box-shadow: 4px 4px 9px #c9a6ad, -3px -3px 8px #fff; border-color: rgba(255,255,255,0.35); }
+.reminder-status { min-height: 18px; text-align: center; margin-top: 14px; color: #898682; font-size: 12px; font-weight: 600; }
+
+/* SOFT SOUND CONTROLS */
+.reminder-sound-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+.sound-toggle {
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 9px 15px;
+    background: var(--glass-soft);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    color: #777570;
+    box-shadow: inset 2px 2px 5px var(--glass-inset-dark), inset -2px -2px 5px var(--glass-inset-light);
+    font: 700 11px 'Quicksand', sans-serif;
+    cursor: pointer;
+    transition: transform .2s ease, color .2s ease, opacity .2s ease;
+}
+.sound-toggle:hover { transform: translateY(-2px); color: var(--pink); }
+.sound-toggle[aria-pressed="false"] { opacity: .6; }
+
+@media (max-width: 480px) {
+    .reminder-widget { padding: 22px 16px; }
+    .reminder-heading { align-items: flex-start; }
+    .reminder-controls button { flex: 1 1 40%; padding: 12px 10px; }
+    .sound-toggle { flex: 1 1 40%; }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+
+    body {
+        padding: 20px 10px;
+    }
+
+    .paper {
+        width: 100%;
+        min-height: auto;
+        padding: 25px 18px;
+    }
+
+    .top-section {
+        gap: 18px;
+    }
+
+    .analog-clock {
+        width: 200px;
+        height: 200px;
+    }
+
+    .tick {
+        transform-origin: center 78px;
+        top: 22px;
+    }
+
+    .hour-hand { height: 48px; }
+    .minute-hand { height: 65px; }
+    .second-hand { height: 73px; }
+
+    .greeting h1 {
+        font-size: 27px;
+    }
+
+    .greeting p {
+        font-size: 13px;
+    }
+    .greeting-actions { justify-content: flex-end; }
+
+    .main-clock {
+        padding: 22px 15px;
+    }
+
+    .digital-display {
+        font-size: clamp(34px, 6vw, 50px);
+    }
+
+    .time-details h2 {
+        font-size: 23px;
+    }
+
+    .time-details p {
+        font-size: 14px;
+    }
+
+    .bottom-section {
+        gap: 15px;
+    }
+
+    .widget {
+        min-height: 230px;
+    }
+
+    .calendar-widget {
+        padding: 22px 10px;
+    }
+
+    .calendar-month {
+        gap: 3px;
+    }
+
+    .days {
+        gap: 7px 1px;
+    }
+
+    .day-cell {
+        font-size: 11px;
+    }
+
+    .weekdays {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .top-section {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .analog-clock {
+        width: 240px;
+        height: 240px;
+    }
+
+    .tick {
+        transform-origin: center 95px;
+        top: 25px;
+    }
+
+    .hour-hand { height: 58px; }
+    .minute-hand { height: 78px; }
+    .second-hand { height: 88px; }
+
+    .greeting {
+        text-align: center;
+    }
+    .greeting-actions { justify-content: center; }
+
+    .main-clock {
+        flex-direction: column;
+        gap: 20px;
+        padding: 25px 15px;
+    }
+
+    .digital-display {
+        width: 100%;
+        flex: auto;
+        min-height: 95px;
+        font-size: clamp(37px, 11vw, 55px);
+    }
+
+    .time-details {
+        width: 100%;
+    }
+
+    .bottom-section {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .calendar-widget {
+        grid-column: span 2;
+        min-height: 280px;
+        padding: 25px 20px;
+    }
+
+    .days {
+        gap: 9px 3px;
+    }
+
+    .day-cell {
+        font-size: 13px;
+    }
+
+    .weekdays {
+        font-size: 10px;
+    }
+}
+
+/* A4 PRINT SETTINGS */
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+
+    body {
+        padding: 0;
+        background: white;
+        min-height: auto;
+    }
+
+    .paper {
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        padding: 15mm;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: hidden;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .top-section {
+        margin-bottom: 45px;
+    }
+
+    .main-clock,
+    .widget {
+        break-inside: avoid;
+    }
+}
+
+
+
+/* THEME TRANSITIONS + DARK MODE */
+body, .paper, .analog-clock, .main-clock, .digital-display, .widget,
+.reminder-widget, .reminder-display, .reminder-badge, .greeting-actions button,
+.weather-actions button, .reminder-controls button, .scheduled-reminder,
+.scheduled-reminder input, .scheduled-reminder-list, .sound-toggle,
+.progress-track, .weekdays {
+    transition: background-color .3s ease, background .3s ease, color .3s ease,
+                box-shadow .3s ease, border-color .3s ease;
+}
+
+body.dark-mode {
+    background: #17191e;
+    color: #f1f1f3;
+    --bg: #292c33;
+    --dark: #f1f1f3;
+    --muted: #b4b7c0;
+    --light: #353943;
+    --shadow: #17191e;
+
+    /* Dark frosted glass */
+    --glass: rgba(58, 63, 74, 0.40);
+    --glass-strong: rgba(64, 70, 82, 0.55);
+    --glass-soft: rgba(48, 52, 62, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-inset-dark: rgba(0, 0, 0, 0.32);
+    --glass-inset-light: rgba(255, 255, 255, 0.07);
+}
+
+body.dark-mode .paper {
+    background:
+        radial-gradient(circle at 10% 6%,  rgba(231, 139, 161, 0.20), transparent 42%),
+        radial-gradient(circle at 92% 16%, rgba(120, 160, 230, 0.22), transparent 40%),
+        radial-gradient(circle at 82% 54%, rgba(200, 160, 110, 0.16), transparent 42%),
+        radial-gradient(circle at 14% 62%, rgba(110, 190, 170, 0.16), transparent 44%),
+        radial-gradient(circle at 55% 96%, rgba(170, 140, 220, 0.18), transparent 44%),
+        #22252b;
+    box-shadow: 0 15px 35px rgba(0,0,0,.45), 0 35px 80px rgba(0,0,0,.3);
+}
+
+body.dark-mode .greeting h1 span,
+body.dark-mode .digital-display,
+body.dark-mode .time-details h2,
+body.dark-mode .reminder-heading h3,
+body.dark-mode .scheduled-reminder h4 { color: #f3f3f5; }
+
+body.dark-mode .greeting p, body.dark-mode .location-label,
+body.dark-mode .time-details p, body.dark-mode .year-heading,
+body.dark-mode .widget-title, body.dark-mode .calendar-header span,
+body.dark-mode .day-cell, body.dark-mode .reminder-field label,
+body.dark-mode .reminder-message label, body.dark-mode .reminder-status,
+body.dark-mode .scheduled-reminder p, body.dark-mode .sound-toggle { color: #c0c3cb; }
+
+body.dark-mode .weekdays { background: rgba(52, 56, 66, 0.6); border-color: rgba(255,255,255,0.08); color: #f0a2b5; }
+body.dark-mode .day-cell.today { background: var(--pink); color: #fff; }
+body.dark-mode .clock-number { color: #d7d9df; }
+body.dark-mode .tick { background: #777d89; }
+body.dark-mode .hour-hand { background: #d5d7dd; }
+body.dark-mode .minute-hand { background: #aeb3bf; }
+body.dark-mode .clock-center { border-color: #646a76; }
+body.dark-mode .day-progress-widget.day-mode { box-shadow: 9px 9px 18px #17191e, -9px -9px 18px #353943; }
+body.dark-mode .day-progress-widget.night-mode { box-shadow: 9px 9px 18px #17191e, -9px -9px 18px #353943; }
+body.dark-mode .electricity .percentage-circle { background: rgba(90, 96, 110, 0.32); }
+body.dark-mode #weatherDescription { color: #c0c3cb !important; }
+body.dark-mode .reminder-start { box-shadow: 4px 4px 9px #17191e, -3px -3px 8px #414651 !important; }
+
+/* SCHEDULED REMINDERS */
+.scheduled-reminders { margin-top: 24px; padding: 27px 30px; border-radius: 35px; box-shadow: 9px 9px 18px var(--shadow), -9px -9px 18px var(--light); }
+.scheduled-reminders-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+.scheduled-reminders-header h3 { font-size:17px; letter-spacing:1px; }
+.scheduled-reminders-header p { color:var(--muted); font-size:12px; margin-top:5px; }
+.scheduled-reminder-form { display:grid; grid-template-columns:1.2fr 1fr auto; gap:12px; align-items:end; }
+.scheduled-reminder-form label { display:block; color:#777570; font-size:11px; font-weight:700; margin:0 0 7px 4px; }
+.scheduled-reminder-form input {
+    width:100%; min-width:0; border:1px solid var(--glass-border); outline:0; border-radius:14px;
+    padding:12px 13px; background:var(--glass-soft); color:var(--dark);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    box-shadow:inset 2px 2px 5px var(--glass-inset-dark), inset -2px -2px 5px var(--glass-inset-light);
+    font:600 13px 'Quicksand',sans-serif;
+}
+.scheduled-reminder-form button, .scheduled-reminder-delete { border:1px solid rgba(255,255,255,0.35); border-radius:16px; padding:12px 17px; color:#fff; background:linear-gradient(135deg,#e78ba1,#d87591); font:700 12px 'Quicksand',sans-serif; cursor:pointer; }
+.scheduled-reminder-list { display:grid; gap:10px; margin-top:18px; }
+.scheduled-reminder {
+    display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 16px;
+    border-radius:17px; background:var(--glass-soft); border:1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    box-shadow:inset 2px 2px 5px var(--glass-inset-dark), inset -2px -2px 5px var(--glass-inset-light);
+}
+.scheduled-reminder h4 { font-size:14px; margin-bottom:5px; color:var(--dark); }
+.scheduled-reminder p { color:var(--muted); font-size:11px; }
+.scheduled-reminder.done { opacity:.58; }
+.scheduled-reminder.done h4 { text-decoration:line-through; }
+.scheduled-reminder-delete { padding:8px 11px; flex-shrink:0; }
+.scheduled-empty { text-align:center; color:var(--muted); font-size:12px; padding:15px; }
+body.dark-mode .scheduled-reminder-form label { color:#c0c3cb; }
+@media (max-width:600px) { .scheduled-reminders { padding:22px 16px; } .scheduled-reminder-form { grid-template-columns:1fr; } .scheduled-reminder-form button { width:100%; } .scheduled-reminders-header { align-items:flex-start; } }
+@media print { .greeting-actions, .scheduled-reminders, .reminder-sound-row { display:none !important; } }
+
+/* Fallback for browsers without backdrop-filter support */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .analog-clock, .main-clock, .widget, .reminder-widget, .scheduled-reminders,
+    .digital-display, .reminder-display, .progress-track {
+        background: rgba(229, 227, 225, 0.94);
+    }
+    body.dark-mode .analog-clock, body.dark-mode .main-clock, body.dark-mode .widget,
+    body.dark-mode .reminder-widget, body.dark-mode .scheduled-reminders,
+    body.dark-mode .digital-display, body.dark-mode .reminder-display,
+    body.dark-mode .progress-track {
+        background: rgba(41, 44, 51, 0.94);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="paper">
+
+<div class="container">
+
+    <!-- TOP SECTION -->
+    <section class="top-section">
+
+        <div class="analog-clock">
+
+            <span class="clock-number n12">12</span>
+            <span class="clock-number n3">3</span>
+            <span class="clock-number n6">6</span>
+            <span class="clock-number n9">9</span>
+
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+
+            <div class="hand hour-hand" id="hourHand"></div>
+            <div class="hand minute-hand" id="minuteHand"></div>
+            <div class="hand second-hand" id="secondHand"></div>
+
+            <div class="clock-center"></div>
+
+        </div>
+
+        <div class="greeting">
+            <h1>Hello, <span id="userName">Guest</span></h1>
+            <p>Live every day with ease!</p>
+            <div class="location-label" id="locationLabel">Set your location to see local time and weather</div>
+            <div class="greeting-actions">
+                <button type="button" id="changeLocationBtn">Change Location</button>
+                <button type="button" id="themeToggleBtn" aria-label="Switch to dark mode" aria-pressed="false">🌙 Dark Mode</button>
+                <button type="button" id="logoutBtn">Log out</button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- DIGITAL CLOCK -->
+    <section class="main-clock">
+
+        <div class="digital-display">
+
+            <span id="hours">00</span>
+            <span class="colon">:</span>
+            <span id="minutes">00</span>
+            <span class="colon">:</span>
+            <span id="seconds">00</span>
+
+        </div>
+
+        <div class="time-details">
+            <h2 id="weekday">Monday</h2>
+            <p id="fullDate">2026/12/08</p>
+        </div>
+
+    </section>
+
+    <!-- YEAR PROGRESS -->
+    <section class="year-section">
+
+        <div class="year-heading" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span style="margin-left:0;color:#777570;">YEAR PROGRESS</span>
+            <span style="margin-left:0;"><span id="yearCompleted">0%</span> completed&nbsp; | &nbsp;<span id="yearPercentage">100%</span> remaining</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="yearProgress"></div>
+        </div>
+
+    </section>
+
+    <!-- BOTTOM WIDGETS -->
+    <section class="bottom-section">
+
+        <div class="widget percentage-widget day-progress-widget day-mode" id="dayProgressWidget">
+
+            <h3 class="widget-title">
+                <span id="dayNightIcon" aria-label="Daytime" style="font-size:20px;vertical-align:middle;margin-right:5px;">☀️</span>
+                The remaining<br>today
+            </h3>
+
+            <div class="percentage-circle" id="remainingCircle"></div>
+
+            <div class="percentage-value" id="remainingPercentage">
+                58%
+            </div>
+
+        </div>
+
+        <div class="widget percentage-widget electricity" id="weatherWidget">
+            <h3 class="widget-title">WEATHER</h3>
+            <div id="weatherIcon" style="font-size:38px; margin-top:12px; z-index:2;">🌤️</div>
+            <div class="percentage-value" id="temperature">--°</div>
+            <div id="weatherDescription" style="position:relative;z-index:2;text-align:center;font-size:10px;line-height:1.4;color:#777570;margin-top:5px;max-width:95%;">Enter a city to load weather</div>
+            <div class="weather-actions" style="position:relative;z-index:3;margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+                <button type="button" id="refreshWeatherBtn">Refresh</button>
+            </div>
+        </div>
+
+        <div class="widget calendar-widget">
+
+            <div class="calendar-header">
+                <span id="calendarMonth">DECEMBER</span>
+                <h3>CALENDAR</h3>
+            </div>
+
+            <div class="calendar-month">
+
+                <div class="weekdays">
+                    <span>Sun</span>
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span>Thu</span>
+                    <span>Fri</span>
+                    <span>Sat</span>
+                </div>
+
+                <div class="days" id="calendarDays"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- REMINDER CLOCK -->
+    <section class="reminder-widget" aria-labelledby="reminderTitle">
+        <div class="reminder-heading">
+            <div>
+                <h3 id="reminderTitle">⏰ REMINDER CLOCK</h3>
+                <p>Set a countdown and get an alert when time is up</p>
+            </div>
+            <span class="reminder-badge">STAY ON TRACK</span>
+        </div>
+
+        <div class="reminder-display" id="reminderDisplay" role="timer" aria-live="off">00:00:00</div>
+
+        <div class="reminder-inputs">
+            <div class="reminder-field">
+                <label for="reminderHours">HOURS</label>
+                <input type="number" id="reminderHours" min="0" max="99" value="0" inputmode="numeric">
+            </div>
+            <div class="reminder-field">
+                <label for="reminderMinutes">MINUTES</label>
+                <input type="number" id="reminderMinutes" min="0" max="59" value="5" inputmode="numeric">
+            </div>
+            <div class="reminder-field">
+                <label for="reminderSeconds">SECONDS</label>
+                <input type="number" id="reminderSeconds" min="0" max="59" value="0" inputmode="numeric">
+            </div>
+        </div>
+
+        <div class="reminder-message">
+            <label for="reminderMessage">REMINDER MESSAGE</label>
+            <input type="text" id="reminderMessage" maxlength="120" value="Your reminder is finished. It's time!" placeholder="What should I remind you about?">
+        </div>
+
+        <div class="reminder-controls">
+            <button type="button" class="reminder-start" id="reminderStartBtn">Start</button>
+            <button type="button" id="reminderPauseBtn" disabled>Pause</button>
+            <button type="button" id="reminderResumeBtn" disabled>Resume</button>
+            <button type="button" id="reminderCancelBtn" disabled>Cancel</button>
+        </div>
+
+        <!-- SOFT SOUND CONTROLS -->
+        <div class="reminder-sound-row">
+            <button type="button" class="sound-toggle" id="soundToggleBtn" aria-pressed="true">🔊 Sound On</button>
+            <button type="button" class="sound-toggle" id="soundPreviewBtn" title="Hear the gentle reminder chime">🎵 Preview Chime</button>
+        </div>
+
+        <p class="reminder-status" id="reminderStatus" role="status">Choose a time and start your reminder.</p>
+    </section>
+
+    <!-- SCHEDULED REMINDERS -->
+    <section class="scheduled-reminders" aria-labelledby="scheduledReminderTitle">
+        <div class="scheduled-reminders-header">
+            <div>
+                <h3 id="scheduledReminderTitle">📅 MY REMINDERS</h3>
+                <p>Schedule a task for a specific date and time</p>
+            </div>
+            <span class="reminder-badge">PLAN AHEAD</span>
+        </div>
+        <form class="scheduled-reminder-form" id="scheduledReminderForm">
+            <div>
+                <label for="scheduledReminderTitleInput">REMINDER</label>
+                <input id="scheduledReminderTitleInput" type="text" maxlength="100" placeholder="e.g. Study JavaScript" required>
+            </div>
+            <div>
+                <label for="scheduledReminderDateTime">DATE & TIME</label>
+                <input id="scheduledReminderDateTime" type="datetime-local" required>
+            </div>
+            <button type="submit">＋ Add Reminder</button>
+        </form>
+        <div class="scheduled-reminder-list" id="scheduledReminderList" aria-live="polite"></div>
+    </section>
+
+</div>
+</div>
+
+<script>
+// DIGITAL CLOCK DASHBOARD — selected-city timezone is used throughout.
+
+const USER_KEY = "clockUserName";
+const LOCATION_KEY = "clockUserLocation";
+let selectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+let selectedLocation = localStorage.getItem(LOCATION_KEY) || "";
+let lastCalendarDate = "";
+let weatherIsDay = null;
+
+const $ = (id) => document.getElementById(id);
+
+function promptForName() {
+    let name = localStorage.getItem(USER_KEY);
+    if (!name) {
+        name = prompt("Welcome! What is your name?");
+        if (name && name.trim()) {
+            name = name.trim();
+            localStorage.setItem(USER_KEY, name);
+        } else {
+            name = "Guest";
+        }
+    }
+    $("userName").textContent = name;
+}
+
+function promptForLocation() {
+    const entered = prompt("Enter your city and country (example: Istanbul, Turkey):", selectedLocation);
+    if (entered === null) return;
+    const clean = entered.trim();
+    if (!clean) {
+        alert("Please enter a city name and country.");
+        return promptForLocation();
+    }
+    selectedLocation = clean;
+    localStorage.setItem(LOCATION_KEY, clean);
+    getWeather(clean);
+}
+
+function logoutUser() {
+    if (!confirm("Log out and clear your saved name and location?")) return;
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(LOCATION_KEY);
+    selectedLocation = "";
+    selectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    weatherIsDay = null;
+    promptForName();
+    $("locationLabel").textContent = "Set your location to see local time and weather";
+    $("weatherDescription").textContent = "Enter a city to load weather";
+    $("weatherIcon").textContent = "🌍";
+    $("temperature").textContent = "--°";
+    updateClock();
+    generateCalendar();
+    promptForLocation();
+}
+
+// Convert a real instant into calendar/time parts for a chosen IANA timezone.
+function getZonedParts(date, timeZone) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(date);
+    const values = {};
+    for (const part of parts) {
+        if (part.type !== "literal") values[part.type] = Number(part.value);
+    }
+    return values;
+}
+
+function getWeatherDescription(code) {
+    const descriptions = {
+        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+        45: "Fog", 48: "Depositing rime fog", 51: "Light drizzle", 53: "Drizzle",
+        55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Heavy freezing drizzle",
+        61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain",
+        67: "Heavy freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow",
+        77: "Snow grains", 80: "Rain showers", 81: "Moderate showers", 82: "Heavy showers",
+        85: "Snow showers", 86: "Heavy snow showers",  95: "Thunderstorm"
+    };
+    return descriptions[code] || (code >= 95 ? "Thunderstorm" : "Weather conditions");
+}
+
+function getWeatherIcon(code, isDay) {
+    if (code >= 95) return "⛈️";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return "❄️";
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "🌧️";
+    if ([45, 48].includes(code)) return "🌫️";
+    if (code === 0) return isDay ? "☀️" : "🌙";
+    if (code === 1 || code === 2) return isDay ? "🌤️" : "☁️";
+    return "☁️";
+}
+
+async function getWeather(location) {
+    const requestedLocation = location.trim();
+    const parts = requestedLocation.split(",");
+    const cityQuery = parts[0].trim();
+    const requestedCountry = parts.length > 1
+        ? parts.slice(1).join(",").trim()
+        : "";
+
+    $("weatherDescription").textContent = "Finding location...";
+    $("weatherIcon").textContent = "🌍";
+
+    try {
+        // Search by city first. This avoids accidentally choosing a city with
+        // the same name in a different country.
+        const geoUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+        geoUrl.search = new URLSearchParams({
+            name: cityQuery,
+            count: "100",
+            language: "en",
+            format: "json"
+        }).toString();
+
+        const geoResponse = await fetch(geoUrl);
+        if (!geoResponse.ok) throw new Error("Location search is temporarily unavailable.");
+
+        const geoData = await geoResponse.json();
+        let results = geoData.results || [];
+        if (!results.length) {
+            throw new Error("Location not found. Enter it as City, Country (for example, Kabul, Afghanistan).");
+        }
+
+        if (requestedCountry) {
+            const normalize = value => String(value || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
+            const countryNeedle = normalize(requestedCountry);
+            const countryMatches = results.filter(place => {
+                const country = normalize(place.country);
+                const countryCode = normalize(place.country_code);
+                return country === countryNeedle || countryCode === countryNeedle ||
+                    country.includes(countryNeedle) || countryNeedle.includes(country);
+            });
+
+            if (!countryMatches.length) {
+                throw new Error(`I couldn't find ${cityQuery} in ${requestedCountry}. Check the city and country names.`);
+            }
+            results = countryMatches;
+        }
+
+        // Prefer an exact city-name match, then a capital, then the most
+        // populated result. The chosen city's IANA timezone is used by the clock.
+        const normalizedCity = cityQuery.toLowerCase();
+        results.sort((a, b) => {
+            const aExact = String(a.name || "").toLowerCase() === normalizedCity ? 1 : 0;
+            const bExact = String(b.name || "").toLowerCase() === normalizedCity ? 1 : 0;
+            const aCapital = a.feature_code === "PPLC" ? 1 : 0;
+            const bCapital = b.feature_code === "PPLC" ? 1 : 0;
+            return bExact - aExact || bCapital - aCapital ||
+                (b.population || 0) - (a.population || 0);
+        });
+
+        const place = results[0];
+        if (!place.timezone) throw new Error("A timezone could not be found for this city.");
+
+        // Apply the selected city's timezone immediately, before loading weather.
+        // This means the clock/calendar still use the correct local time even
+        // if the weather service is temporarily unavailable.
+        selectedTimezone = place.timezone;
+        selectedLocation = `${place.name}, ${place.country || requestedCountry}`;
+        localStorage.setItem(LOCATION_KEY, selectedLocation);
+        weatherIsDay = null;
+        $("locationLabel").textContent = `Local time in ${selectedLocation} · ${selectedTimezone}`;
+        updateClock();
+        generateCalendar();
+
+        // Weather is fetched for the exact same city coordinates as the clock.
+        const forecastUrl = new URL("https://api.open-meteo.com/v1/forecast");
+        forecastUrl.search = new URLSearchParams({
+            latitude: place.latitude,
+            longitude: place.longitude,
+            current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day",
+            timezone: place.timezone
+        }).toString();
+
+        const weatherResponse = await fetch(forecastUrl);
+        if (!weatherResponse.ok) throw new Error("Weather service is temporarily unavailable.");
+        const weatherData = await weatherResponse.json();
+        if (!weatherData.current) throw new Error("Weather data was not returned for this location.");
+
+        // Keep the timezone returned by the forecast API when available.
+        selectedTimezone = weatherData.timezone || place.timezone;
+        weatherIsDay = weatherData.current.is_day;
+        $("locationLabel").textContent = `Local time in ${selectedLocation} · ${selectedTimezone}`;
+        $("temperature").textContent = `${Math.round(weatherData.current.temperature_2m)}°`;
+        $("weatherIcon").textContent = getWeatherIcon(weatherData.current.weather_code, weatherIsDay === 1);
+        $("weatherDescription").textContent = getWeatherDescription(weatherData.current.weather_code);
+        updateClock();
+        generateCalendar();
+    } catch (error) {
+        console.error("Location / weather error:", error);
+        $("weatherDescription").textContent = error.message || "Could not load weather. Check your connection.";
+        $("weatherIcon").textContent = "🌍";
+    }
+}
+
+function updateClock() {
+    const now = new Date();
+    let local;
+    try {
+        local = getZonedParts(now, selectedTimezone);
+    } catch (error) {
+        selectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        local = getZonedParts(now, selectedTimezone);
+    }
+
+    const { year, month, day, hour, minute, second } = local;
+    $("hours").textContent = String(hour).padStart(2, "0");
+    $("minutes").textContent = String(minute).padStart(2, "0");
+    $("seconds").textContent = String(second).padStart(2, "0");
+
+    const dateForFormat = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+    $("weekday").textContent = new Intl.DateTimeFormat("en-US", {
+        weekday: "long", timeZone: "UTC"
+    }).format(dateForFormat);
+    $("fullDate").textContent = `${year}/${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
+
+    // Greeting now shows the saved username; month is shown in the date panel.
+    // Analog clock follows the selected city's local time.
+    const hourDegree = (hour % 12) * 30 + minute * 0.5;
+    const minuteDegree = minute * 6 + second * 0.1;
+    const secondDegree = second * 6;
+    $("hourHand").style.transform = `translateX(-50%) rotate(${hourDegree}deg)`;
+    $("minuteHand").style.transform = `translateX(-50%) rotate(${minuteDegree}deg)`;
+    $("secondHand").style.transform = `translateX(-50%) rotate(${secondDegree}deg)`;
+
+    // Remaining percentage in the selected city's local day.
+    const secondsToday = hour * 3600 + minute * 60 + second;
+    const remaining = Math.max(0, Math.min(100, Math.ceil(((86400 - secondsToday) / 86400) * 100)));
+    $("remainingPercentage").textContent = remaining + "%";
+    $("remainingCircle").style.height = remaining + "%";
+
+    // Day/night icon follows the selected city's actual weather daylight flag.
+    const isDay = weatherIsDay === null ? (hour >= 6 && hour < 18) : weatherIsDay === 1;
+    $("dayNightIcon").textContent = isDay ? "☀️" : "🌙";
+    $("dayNightIcon").setAttribute("aria-label", isDay ? "Daytime" : "Nighttime");
+
+    // Change the remaining-today card background to match local daylight.
+    const dayProgressWidget = $("dayProgressWidget");
+    dayProgressWidget.classList.toggle("day-mode", isDay);
+    dayProgressWidget.classList.toggle("night-mode", !isDay);
+
+    // YEAR PROGRESS: bar = completed part, text shows completed + remaining.
+    const localYearStart = Date.UTC(year, 0, 1);
+    const localNextYearStart = Date.UTC(year + 1, 0, 1);
+    const localNow = Date.UTC(year, month - 1, day, hour, minute, second);
+    const completed = Math.max(0, Math.min(100, ((localNow - localYearStart) / (localNextYearStart - localYearStart)) * 100));
+    const completedYear = Math.floor(completed);
+    const remainingYear = 100 - completedYear;
+    $("yearCompleted").textContent = completedYear + "%";
+    $("yearPercentage").textContent = remainingYear + "%";
+    $("yearProgress").style.width = completed + "%";
+
+    const dateKey = `${year}-${month}-${day}`;
+    if (dateKey !== lastCalendarDate) generateCalendar();
+}
+
+function generateCalendar() {
+    const now = new Date();
+    const local = getZonedParts(now, selectedTimezone);
+    const year = local.year;
+    const month = local.month - 1;
+    const today = local.day;
+    const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
+    const totalDays = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+
+    $("calendarMonth").textContent = new Intl.DateTimeFormat("en-US", {
+        month: "long", timeZone: "UTC"
+    }).format(new Date(Date.UTC(year, month, 1))).toUpperCase();
+
+    const calendarDays = $("calendarDays");
+    calendarDays.innerHTML = "";
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.classList.add("day-cell", "empty");
+        calendarDays.appendChild(empty);
+    }
+    for (let day = 1; day <= totalDays; day++) {
+        const dayElement = document.createElement("div");
+        dayElement.classList.add("day-cell");
+        dayElement.textContent = day;
+        if (day === today) dayElement.classList.add("today");
+        calendarDays.appendChild(dayElement);
+    }
+    lastCalendarDate = `${year}-${local.month}-${today}`;
+}
+
+
+/* ============================================================
+   SOFT REMINDER SOUND  (Web Audio API + gentle speech)
+   A warm sine-wave melody — no harsh beeps, no external files.
+   ============================================================ */
+const SOUND_KEY = "clockDashboardSoundEnabled";
+let soundEnabled = localStorage.getItem(SOUND_KEY) !== "off";
+let audioContext = null;
+let activeNotes = [];
+
+// A short, gentle melody (C5 – E5 – G5 – E5 – D5 – G5 – C6).
+// "at" = delay inside one pass (seconds), "dur" = note length (seconds).
+const SOFT_MELODY = [
+    { freq: 523.25, dur: 0.55, at: 0.00 },
+    { freq: 659.25, dur: 0.55, at: 0.30 },
+    { freq: 783.99, dur: 0.90, at: 0.60 },
+    { freq: 659.25, dur: 0.55, at: 1.25 },
+    { freq: 587.33, dur: 0.55, at: 1.55 },
+    { freq: 783.99, dur: 0.60, at: 1.85 },
+    { freq: 1046.50, dur: 1.40, at: 2.20 }
+];
+const MELODY_LENGTH = 3.6; // seconds per pass
+
+function getAudioContext() {
+    if (!audioContext) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        try {
+            audioContext = new AudioCtx();
+        } catch (error) {
+            console.info("Audio is unavailable in this browser.");
+            return null;
+        }
+    }
+    if (audioContext.state === "suspended") {
+        audioContext.resume().catch(() => {});
+    }
+    return audioContext;
+}
+
+// Browsers only allow audio after a user interaction — unlock on first tap/click/key.
+["pointerdown", "keydown", "touchstart"].forEach(eventName => {
+    document.addEventListener(eventName, () => getAudioContext(), { once: true, passive: true });
+});
+
+function playSoftNote(freq, startAt, duration, volume) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, startAt);
+    // Soft attack + long fade = a gentle "music box" tone, never a beep.
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.09);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + duration + 0.06);
+
+    const entry = { osc: osc, gain: gain };
+    activeNotes.push(entry);
+    osc.onended = () => {
+        activeNotes = activeNotes.filter(item => item !== entry);
+        try { osc.disconnect(); gain.disconnect(); } catch (error) {}
+    };
+}
+
+function stopChime() {
+    const ctx = audioContext;
+    if (ctx && activeNotes.length) {
+        const now = ctx.currentTime;
+        activeNotes.forEach(entry => {
+            try {
+                entry.gain.gain.cancelScheduledValues(now);
+                const current = Math.max(entry.gain.gain.value || 0.0001, 0.0001);
+                entry.gain.gain.setValueAtTime(current, now);
+                entry.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+                entry.osc.stop(now + 0.35);
+            } catch (error) {}
+        });
+    }
+    activeNotes = [];
+}
+
+function playChimeMelody(passes, volume) {
+    if (!soundEnabled) return;
+    passes = passes || 1;
+    volume = volume || 0.15;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    stopChime();
+    const start = ctx.currentTime + 0.06;
+    for (let pass = 0; pass < passes; pass++) {
+        const offset = start + pass * MELODY_LENGTH;
+        SOFT_MELODY.forEach(note => {
+            playSoftNote(note.freq, offset + note.at, note.dur, volume);
+        });
+    }
+}
+
+function pickSoftVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || !voices.length) return null;
+    const english = voices.filter(voice => /^en/i.test(voice.lang));
+    const pool = english.length ? english : voices;
+    return pool.find(voice => /female|samantha|karen|zira|aria|jenny|serena|moira/i.test(voice.name))
+        || pool.find(voice => /google/i.test(voice.name))
+        || pool[0];
+}
+
+function speakReminder(message) {
+    if (!soundEnabled) return;
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.rate = 0.95;   // slow and calm
+        utterance.pitch = 1.02;  // soft, natural
+        utterance.volume = 0.95;
+        const voice = pickSoftVoice();
+        if (voice) utterance.voice = voice;
+        window.speechSynthesis.speak(utterance);
+    } catch (error) {
+        console.info("Speech is unavailable in this browser.");
+    }
+}
+
+// Warm up the voice list so the first reminder already has a nice voice ready.
+if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", () => window.speechSynthesis.getVoices());
+    }
+}
+
+function updateSoundButton() {
+    const button = $("soundToggleBtn");
+    if (!button) return;
+    button.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+    button.setAttribute("aria-pressed", String(soundEnabled));
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem(SOUND_KEY, soundEnabled ? "on" : "off");
+    updateSoundButton();
+    if (soundEnabled) {
+        getAudioContext();
+        playChimeMelody(1, 0.13);
+    } else {
+        stopChime();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+}
+
+
+// REMINDER TIMER — uses an absolute deadline so it stays accurate if the tab lags.
+let reminderInterval = null;
+let reminderDeadline = null;
+let reminderRemainingMs = 0;
+let reminderState = "idle";
+
+function formatReminderTime(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return [hours, minutes, seconds].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+function updateReminderDisplay() {
+    const remaining = Math.max(0, reminderDeadline - Date.now());
+    reminderRemainingMs = remaining;
+    $("reminderDisplay").textContent = formatReminderTime(remaining);
+    if (remaining <= 0) finishReminder();
+}
+
+function startReminder() {
+    const hours = Number($("reminderHours").value);
+    const minutes = Number($("reminderMinutes").value);
+    const seconds = Number($("reminderSeconds").value);
+    const durationMs = ((hours * 3600) + (minutes * 60) + seconds) * 1000;
+
+    if (![hours, minutes, seconds].every(Number.isFinite) || hours < 0 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59 || durationMs <= 0) {
+        alert("Please enter a valid reminder time greater than zero.");
+        return;
+    }
+
+    getAudioContext();   // unlock audio inside this click, so the chime can play later
+    stopChime();
+
+    clearInterval(reminderInterval);
+    reminderRemainingMs = durationMs;
+    reminderDeadline = Date.now() + durationMs;
+    reminderState = "running";
+    $("reminderStatus").textContent = "Reminder is running...";
+    $("reminderStartBtn").disabled = true;
+    $("reminderPauseBtn").disabled = false;
+    $("reminderResumeBtn").disabled = true;
+    $("reminderCancelBtn").disabled = false;
+    setReminderInputsDisabled(true);
+    updateReminderDisplay();
+    reminderInterval = setInterval(updateReminderDisplay, 200);
+}
+
+function pauseReminder() {
+    if (reminderState !== "running") return;
+    reminderRemainingMs = Math.max(0, reminderDeadline - Date.now());
+    clearInterval(reminderInterval);
+    reminderState = "paused";
+    $("reminderDisplay").textContent = formatReminderTime(reminderRemainingMs);
+    $("reminderStatus").textContent = "Reminder paused. Resume whenever you're ready.";
+    $("reminderPauseBtn").disabled = true;
+    $("reminderResumeBtn").disabled = false;
+}
+
+function resumeReminder() {
+    if (reminderState !== "paused" || reminderRemainingMs <= 0) return;
+    reminderDeadline = Date.now() + reminderRemainingMs;
+    reminderState = "running";
+    $("reminderStatus").textContent = "Reminder is running...";
+    $("reminderPauseBtn").disabled = false;
+    $("reminderResumeBtn").disabled = true;
+    reminderInterval = setInterval(updateReminderDisplay, 200);
+    updateReminderDisplay();
+}
+
+function cancelReminder() {
+    clearInterval(reminderInterval);
+    reminderInterval = null;
+    reminderDeadline = null;
+    reminderRemainingMs = 0;
+    reminderState = "idle";
+    $("reminderDisplay").textContent = "00:00:00";
+    $("reminderStatus").textContent = "Reminder cancelled. Set a new time when you're ready.";
+    $("reminderStartBtn").disabled = false;
+    $("reminderPauseBtn").disabled = true;
+    $("reminderResumeBtn").disabled = true;
+    $("reminderCancelBtn").disabled = true;
+    setReminderInputsDisabled(false);
+    stopChime();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function finishReminder() {
+    if (reminderState !== "running") return;
+    clearInterval(reminderInterval);
+    reminderInterval = null;
+    reminderDeadline = null;
+    reminderRemainingMs = 0;
+    reminderState = "done";
+    const message = $("reminderMessage").value.trim() || "Your reminder is finished. It's time!";
+    $("reminderDisplay").textContent = "00:00:00";
+    $("reminderStatus").textContent = "✓ Reminder completed!";
+    $("reminderStartBtn").disabled = false;
+    $("reminderPauseBtn").disabled = true;
+    $("reminderResumeBtn").disabled = true;
+    $("reminderCancelBtn").disabled = true;
+    setReminderInputsDisabled(false);
+
+    // 1) A soft melody plays three gentle passes (~11 seconds).
+    // 2) A calm voice speaks the reminder message.
+    // 3) The popup appears a moment later so the sound is not cut off.
+    playChimeMelody(3, 0.15);
+    speakReminder(message);
+    setTimeout(() => alert("⏰ " + message), 700);
+}
+
+function setReminderInputsDisabled(disabled) {
+    ["reminderHours", "reminderMinutes", "reminderSeconds", "reminderMessage"].forEach(id => {
+        $(id).disabled = disabled;
+    });
+}
+
+
+
+
+// SCHEDULED REMINDERS — stored locally and checked while this page is open.
+const SCHEDULED_REMINDERS_KEY = "clockDashboardScheduledReminders";
+let scheduledReminders = JSON.parse(localStorage.getItem(SCHEDULED_REMINDERS_KEY) || "[]");
+
+function saveScheduledReminders() {
+    localStorage.setItem(SCHEDULED_REMINDERS_KEY, JSON.stringify(scheduledReminders));
+}
+
+function formatScheduledDate(value) {
+    return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+function renderScheduledReminders() {
+    const list = $("scheduledReminderList");
+    list.innerHTML = "";
+    const sorted = [...scheduledReminders].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+    if (!sorted.length) {
+        list.innerHTML = '<p class="scheduled-empty">No reminders yet. Add your first reminder above.</p>';
+        return;
+    }
+    sorted.forEach(reminder => {
+        const item = document.createElement("div");
+        item.className = `scheduled-reminder${reminder.done ? " done" : ""}`;
+        const details = document.createElement("div");
+        const title = document.createElement("h4");
+        title.textContent = reminder.title;
+        const date = document.createElement("p");
+        date.textContent = `${reminder.done ? "Completed" : "Scheduled"} · ${formatScheduledDate(reminder.dateTime)}`;
+        details.append(title, date);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "scheduled-reminder-delete";
+        remove.textContent = "Delete";
+        remove.setAttribute("aria-label", `Delete reminder: ${reminder.title}`);
+        remove.addEventListener("click", () => {
+            scheduledReminders = scheduledReminders.filter(entry => entry.id !== reminder.id);
+            saveScheduledReminders();
+            renderScheduledReminders();
+        });
+        item.append(details, remove);
+        list.appendChild(item);
+    });
+}
+
+async function addScheduledReminder(event) {
+    event.preventDefault();
+    const title = $("scheduledReminderTitleInput").value.trim();
+    const dateTime = $("scheduledReminderDateTime").value;
+    const timestamp = new Date(dateTime).getTime();
+    if (!title || !dateTime || !Number.isFinite(timestamp)) {
+        alert("Please enter a reminder title and a valid date and time.");
+        return;
+    }
+    if (timestamp <= Date.now()) {
+        alert("Please choose a future date and time.");
+        return;
+    }
+    scheduledReminders.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title, dateTime, done: false });
+    saveScheduledReminders();
+    renderScheduledReminders();
+    $("scheduledReminderForm").reset();
+    if ("Notification" in window && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (error) { console.info("Notification permission was not granted."); }
+    }
+}
+
+function checkScheduledReminders() {
+    const now = Date.now();
+    let changed = false;
+    scheduledReminders.forEach(reminder => {
+        if (!reminder.done && new Date(reminder.dateTime).getTime() <= now) {
+            reminder.done = true;
+            changed = true;
+
+            // Soft chime + calm voice for scheduled reminders too.
+            playChimeMelody(2, 0.13);
+            speakReminder(reminder.title);
+
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("⏰ Reminder", { body: reminder.title });
+            } else {
+                setTimeout(() => alert("⏰ Reminder: " + reminder.title), 600);
+            }
+        }
+    });
+    if (changed) {
+        saveScheduledReminders();
+        renderScheduledReminders();
+    }
+}
+
+// DARK MODE — remembers the selected theme after refresh.
+const THEME_KEY = "clockDashboardTheme";
+function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("dark-mode", dark);
+    const button = $("themeToggleBtn");
+    button.textContent = dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    button.setAttribute("aria-pressed", String(dark));
+}
+function toggleTheme() {
+    const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+}
+
+
+// INITIALIZE
+applyTheme(localStorage.getItem(THEME_KEY) || "light");
+updateSoundButton();
+renderScheduledReminders();
+checkScheduledReminders();
+promptForName();
+if (selectedLocation) {
+    getWeather(selectedLocation);
+} else {
+    promptForLocation();
+}
+updateClock();
+generateCalendar();
+setInterval(updateClock, 1000);
+setInterval(checkScheduledReminders, 1000);
+
+$("changeLocationBtn").addEventListener("click", promptForLocation);
+$("themeToggleBtn").addEventListener("click", toggleTheme);
+$("scheduledReminderForm").addEventListener("submit", addScheduledReminder);
+$("reminderStartBtn").addEventListener("click", startReminder);
+$("reminderPauseBtn").addEventListener("click", pauseReminder);
+$("reminderResumeBtn").addEventListener("click", resumeReminder);
+$("reminderCancelBtn").addEventListener("click", cancelReminder);
+$("logoutBtn").addEventListener("click", logoutUser);
+$("soundToggleBtn").addEventListener("click", toggleSound);
+$("soundPreviewBtn").addEventListener("click", () => {
+    getAudioContext();
+    playChimeMelody(1, 0.14);
+});
+$("refreshWeatherBtn").addEventListener("click", () => {
+    if (selectedLocation) getWeather(selectedLocation);
+    else promptForLocation();
+});
+</script>
+
+</body>
+</html>
